@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="topbar"><h1>Dashboard</h1><span style="color:#666">Healthcare Facility Discovery Platform</span></div>
+<div class="cards">
+  <div class="card"><div class="label">Total Facilities</div><div class="value">{{ "{:,}".format(total) }}</div></div>
+  <div class="card"><div class="label">With Website</div><div class="value">{{ "{:,}".format(with_web) }}</div></div>
+  <div class="card"><div class="label">Without Website</div><div class="value">{{ "{:,}".format(total - with_web) }}</div></div>
+  <div class="card"><div class="label">Coverage</div><div class="value">{{ coverage }}%</div></div>
+  <div class="card"><div class="label">Organizations</div><div class="value">{{ "{:,}".format(stats.get('total_organizations', 0)) }}</div></div>
+  <div class="card"><div class="label">Source Records</div><div class="value">{{ "{:,}".format(stats.get('total_source_records', 0)) }}</div></div>
+</div>
+<div class="two-col">
+  <div class="chart-container"><canvas id="stateChart"></canvas></div>
+  <div class="chart-container"><canvas id="typeChart"></canvas></div>
+</div>
+{% if changes %}
+<h3 style="margin:1rem 0 .5rem">Recent Changes</h3>
+<table><tr><th>Date</th><th>Facility</th><th>Field</th><th>Old</th><th>New</th></tr>
+{% for c in changes[:15] %}
+<tr><td>{{ (c.detected_at or '')[:10] }}</td><td>{{ c.facility_name or c.location_id }}</td><td>{{ c.field_name }}</td><td>{{ (c.old_value or '')[:30] }}</td><td>{{ (c.new_value or '')[:30] }}</td></tr>
+{% endfor %}</table>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+<script>
+new Chart(document.getElementById('stateChart'),{type:'bar',data:{labels:{{ by_state.keys()|list|tojson }},datasets:[{label:'Facilities',data:{{ by_state.values()|list|tojson }},backgroundColor:'#4fc3f7'}]},options:{plugins:{title:{display:true,text:'Top States',color:'#fff'}},scales:{x:{ticks:{color:'#888'}},y:{ticks:{color:'#888'}}}}});
+new Chart(document.getElementById('typeChart'),{type:'doughnut',data:{labels:{{ by_type.keys()|list|tojson }},datasets:[{data:{{ by_type.values()|list|tojson }},backgroundColor:['#4fc3f7','#4caf50','#ff9800','#e85d4a','#9c27b0','#607d8b','#795548']}]},options:{plugins:{title:{display:true,text:'Facility Types',color:'#fff'},legend:{labels:{color:'#aaa'}}}}});
+</script>
+{% endblock %}

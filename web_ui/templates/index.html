@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Healthcare Facility Discovery</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root{--bg:#08081a;--card:#0e0e24;--card-border:#1a1a3a;--accent:#4fc3f7;--green:#4caf50;--red:#e85d4a;--orange:#ff9800;--text:#d4d4d4;--muted:#666;--dim:#444}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+a{color:var(--accent);text-decoration:none}a:hover{opacity:.85}
+
+/* Nav */
+.nav{background:linear-gradient(135deg,#0a0a2e,#12122a);padding:.8rem 2rem;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--card-border);position:sticky;top:0;z-index:100;backdrop-filter:blur(10px)}
+.nav-brand{display:flex;align-items:center;gap:.7rem}
+.nav-brand .icon{width:32px;height:32px;background:linear-gradient(135deg,var(--accent),#0288d1);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1rem}
+.nav-brand h1{color:#fff;font-size:1.1rem;font-weight:600;letter-spacing:-.3px}
+.nav-links{display:flex;gap:.3rem}
+.nav-links a{padding:.5rem 1rem;border-radius:8px;color:var(--muted);font-size:.85rem;font-weight:500;transition:all .2s}
+.nav-links a:hover{color:var(--text);background:rgba(255,255,255,.05)}
+.nav-links a.active{color:var(--accent);background:rgba(79,195,247,.1)}
+
+.container{max-width:1400px;margin:0 auto;padding:1.5rem 2rem}
+
+/* Section Headers */
+.section-header{display:flex;align-items:center;gap:.6rem;margin-bottom:1.2rem}
+.section-header .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.section-header h2{font-size:1rem;font-weight:600;color:var(--text)}
+.section-header .count{color:var(--muted);font-size:.8rem;font-weight:400}
+
+/* Metric Cards */
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.8rem;margin-bottom:2rem}
+.metric{background:var(--card);border:1px solid var(--card-border);border-radius:14px;padding:1.2rem 1rem;text-align:center;transition:transform .2s,border-color .2s;position:relative;overflow:hidden}
+.metric:hover{transform:translateY(-2px);border-color:rgba(79,195,247,.3)}
+.metric::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:14px 14px 0 0}
+.metric:nth-child(1)::before{background:var(--accent)}
+.metric:nth-child(2)::before{background:var(--green)}
+.metric:nth-child(3)::before{background:var(--red)}
+.metric:nth-child(4)::before{background:var(--orange)}
+.metric:nth-child(5)::before{background:#9c27b0}
+.metric:nth-child(6)::before{background:#00bcd4}
+.metric .label{color:var(--muted);font-size:.65rem;text-transform:uppercase;letter-spacing:1.5px;font-weight:600}
+.metric .value{font-size:1.8rem;font-weight:800;margin:.4rem 0 .1rem;font-variant-numeric:tabular-nums}
+
+/* Cards */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:2rem}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--card-border);border-radius:14px;padding:1.5rem}
+.card h3{color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:1px;margin-bottom:1rem;font-weight:600}
+
+/* Action Boxes */
+.action-box{background:var(--card);border:1px solid var(--card-border);border-radius:16px;padding:1.5rem 2rem;margin-bottom:1.2rem;transition:border-color .2s}
+.action-box:hover{border-color:rgba(79,195,247,.2)}
+.action-box.pipeline{border-left:4px solid var(--accent)}
+.action-box.resolve{border-left:4px solid var(--green)}
+.action-box .title{display:flex;align-items:center;gap:.5rem;margin-bottom:.5rem}
+.action-box .title h2{font-size:1rem;font-weight:600}
+.action-box .desc{color:var(--muted);font-size:.8rem;line-height:1.5;margin-bottom:1rem}
+
+/* Controls */
+.controls{display:flex;gap:.7rem;align-items:center;flex-wrap:wrap}
+.controls select,.controls input[type=number]{background:#141430;border:1px solid #252550;color:var(--text);padding:.55rem .8rem;border-radius:8px;font-size:.82rem;transition:border-color .2s}
+.controls select:focus,.controls input:focus{outline:none;border-color:var(--accent)}
+.controls label{color:var(--muted);font-size:.72rem;font-weight:500}
+.controls .check-label{display:flex;align-items:center;gap:.3rem;color:var(--muted);font-size:.75rem;cursor:pointer}
+.controls .check-label input{accent-color:var(--accent)}
+
+.btn{padding:.55rem 1.2rem;border:none;border-radius:8px;font-size:.82rem;font-weight:600;cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:.4rem}
+.btn:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.btn:active{transform:translateY(0)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.btn-primary{background:var(--accent);color:#000}
+.btn-green{background:var(--green);color:#000}
+
+/* Progress */
+.progress-area{margin-top:1rem}
+.step-info{display:flex;justify-content:space-between;color:var(--muted);font-size:.8rem;margin-bottom:.4rem}
+.progress-outer{background:#141430;border-radius:12px;height:20px;overflow:hidden;margin:.5rem 0;box-shadow:inset 0 1px 3px rgba(0,0,0,.3)}
+.progress-inner{background:linear-gradient(90deg,#0288d1,var(--accent),#4dd0e1);height:100%;border-radius:12px;transition:width .6s cubic-bezier(.4,0,.2,1);display:flex;align-items:center;justify-content:center;font-size:.68rem;font-weight:700;color:#000;text-shadow:0 0 4px rgba(255,255,255,.3)}
+.progress-inner.done{background:linear-gradient(90deg,#2e7d32,var(--green))}
+.progress-inner.error{background:var(--red)}
+.log-box{background:#06060f;border:1px solid #151530;border-radius:10px;padding:.8rem 1rem;max-height:250px;overflow-y:auto;font-family:'JetBrains Mono','Fira Code','Courier New',monospace;font-size:.72rem;line-height:1.7;color:#6a6a8a;scroll-behavior:smooth}
+.log-box::-webkit-scrollbar{width:6px}.log-box::-webkit-scrollbar-thumb{background:#252550;border-radius:3px}
+.log-box .err{color:var(--red)}.log-box .ok{color:var(--green)}.log-box .info{color:var(--accent)}
+
+/* Badges */
+.badge{display:inline-flex;align-items:center;gap:.2rem;padding:.2rem .6rem;border-radius:6px;font-size:.68rem;font-weight:700;letter-spacing:.3px}
+.badge-running{background:rgba(33,150,243,.15);color:#42a5f5;animation:pulse 1.5s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.hidden{display:none}
+
+/* Tables */
+table{width:100%;border-collapse:separate;border-spacing:0}
+th{text-align:left;color:var(--muted);font-size:.7rem;padding:.6rem .5rem;border-bottom:1px solid var(--card-border);text-transform:uppercase;letter-spacing:.5px;font-weight:600}
+td{padding:.55rem .5rem;border-bottom:1px solid #0d0d20;font-size:.82rem}
+tr:hover td{background:rgba(79,195,247,.03)}
+
+/* Footer */
+.footer{text-align:center;padding:2rem;color:var(--dim);font-size:.7rem;border-top:1px solid var(--card-border);margin-top:2rem}
+</style>
+</head>
+<body>
+
+<div class="nav">
+  <div class="nav-brand">
+    <div class="icon">&#9764;</div>
+    <h1>Healthcare Facility Discovery</h1>
+  </div>
+  <div class="nav-links">
+    <a href="/" class="active">Dashboard</a>
+    <a href="/facilities">Facilities</a>
+    <a href="/map">Map</a>
+    <a href="/export">Export</a>
+  </div>
+</div>
+
+<div class="container">
+
+<!-- Pipeline -->
+<div class="action-box pipeline">
+  <div class="title"><h2>&#9881; Run Full Pipeline</h2><span class="badge badge-running hidden" id="status-badge">RUNNING</span></div>
+  <div class="desc">
+    Import ALL hospitals &rarr; Government data &rarr; NPPES providers &rarr; Discover via Google &rarr; Normalize &rarr; Find websites &rarr; Score &rarr; Export
+  </div>
+  <div class="controls">
+    <select id="inp-states" style="min-width:190px">
+      <option value="">All States</option>
+      <option value="AL">AL - Alabama</option><option value="AK">AK - Alaska</option><option value="AZ">AZ - Arizona</option>
+      <option value="AR">AR - Arkansas</option><option value="CA">CA - California</option><option value="CO">CO - Colorado</option>
+      <option value="CT">CT - Connecticut</option><option value="DE">DE - Delaware</option><option value="DC">DC - Washington DC</option>
+      <option value="FL">FL - Florida</option><option value="GA">GA - Georgia</option><option value="HI">HI - Hawaii</option>
+      <option value="ID">ID - Idaho</option><option value="IL">IL - Illinois</option><option value="IN">IN - Indiana</option>
+      <option value="IA">IA - Iowa</option><option value="KS">KS - Kansas</option><option value="KY">KY - Kentucky</option>
+      <option value="LA">LA - Louisiana</option><option value="ME">ME - Maine</option><option value="MD">MD - Maryland</option>
+      <option value="MA">MA - Massachusetts</option><option value="MI">MI - Michigan</option><option value="MN">MN - Minnesota</option>
+      <option value="MS">MS - Mississippi</option><option value="MO">MO - Missouri</option><option value="MT">MT - Montana</option>
+      <option value="NE">NE - Nebraska</option><option value="NV">NV - Nevada</option><option value="NH">NH - New Hampshire</option>
+      <option value="NJ">NJ - New Jersey</option><option value="NM">NM - New Mexico</option><option value="NY">NY - New York</option>
+      <option value="NC">NC - North Carolina</option><option value="ND">ND - North Dakota</option><option value="OH">OH - Ohio</option>
+      <option value="OK">OK - Oklahoma</option><option value="OR">OR - Oregon</option><option value="PA">PA - Pennsylvania</option>
+      <option value="RI">RI - Rhode Island</option><option value="SC">SC - South Carolina</option><option value="SD">SD - South Dakota</option>
+      <option value="TN">TN - Tennessee</option><option value="TX">TX - Texas</option><option value="UT">UT - Utah</option>
+      <option value="VT">VT - Vermont</option><option value="VA">VA - Virginia</option><option value="WA">WA - Washington</option>
+      <option value="WV">WV - West Virginia</option><option value="WI">WI - Wisconsin</option><option value="WY">WY - Wyoming</option>
+    </select>
+    <input type="number" id="inp-resolve" value="50" min="0" max="5000" style="width:80px">
+    <label>websites</label>
+    <label class="check-label"><input type="checkbox" id="chk-skip-supp"> Skip govt data</label>
+    <button class="btn btn-primary" id="btn-start" onclick="startPipeline()">&#9654; Start Pipeline</button>
+  </div>
+  <div class="progress-area">
+    <div class="step-info"><span id="step-label">Ready</span><span id="time-info"></span></div>
+    <div class="progress-outer"><div class="progress-inner" id="progress-bar" style="width:0%">0%</div></div>
+    <div class="log-box" id="log-box" style="display:none"></div>
+  </div>
+</div>
+
+<!-- Resolve Only -->
+<div class="action-box resolve">
+  <div class="title"><h2>&#128269; Find Websites Only</h2></div>
+  <div class="desc">Skip import/discovery. Just search Google for official websites of facilities already in the database.</div>
+  <div class="controls">
+    <select id="resolve-state" style="min-width:160px">
+      <option value="">All states</option>
+      <option value="AL">AL</option><option value="AK">AK</option><option value="AZ">AZ</option><option value="AR">AR</option>
+      <option value="CA">CA</option><option value="CO">CO</option><option value="CT">CT</option><option value="DE">DE</option>
+      <option value="DC">DC</option><option value="FL">FL</option><option value="GA">GA</option><option value="HI">HI</option>
+      <option value="ID">ID</option><option value="IL">IL</option><option value="IN">IN</option><option value="IA">IA</option>
+      <option value="KS">KS</option><option value="KY">KY</option><option value="LA">LA</option><option value="ME">ME</option>
+      <option value="MD">MD</option><option value="MA">MA</option><option value="MI">MI</option><option value="MN">MN</option>
+      <option value="MS">MS</option><option value="MO">MO</option><option value="MT">MT</option><option value="NE">NE</option>
+      <option value="NV">NV</option><option value="NH">NH</option><option value="NJ">NJ</option><option value="NM">NM</option>
+      <option value="NY">NY</option><option value="NC">NC</option><option value="ND">ND</option><option value="OH">OH</option>
+      <option value="OK">OK</option><option value="OR">OR</option><option value="PA">PA</option><option value="RI">RI</option>
+      <option value="SC">SC</option><option value="SD">SD</option><option value="TN">TN</option><option value="TX">TX</option>
+      <option value="UT">UT</option><option value="VT">VT</option><option value="VA">VA</option><option value="WA">WA</option>
+      <option value="WV">WV</option><option value="WI">WI</option><option value="WY">WY</option>
+    </select>
+    <select id="resolve-limit" style="width:140px">
+      <option value="10">10 (~30 credits)</option>
+      <option value="25">25 (~75 credits)</option>
+      <option value="50" selected>50 (~150 credits)</option>
+      <option value="100">100 (~300 credits)</option>
+      <option value="250">250 (~750 credits)</option>
+      <option value="500">500 (~1500 credits)</option>
+      <option value="0">All (no limit)</option>
+    </select>
+    <button class="btn btn-green" id="btn-resolve" onclick="startResolve()">&#128269; Find Websites</button>
+  </div>
+</div>
+
+<!-- Metrics -->
+<div class="section-header"><div class="dot" style="background:var(--accent)"></div><h2>Overview</h2></div>
+<div class="metrics">
+  <div class="metric"><div class="label">Total Facilities</div><div class="value" style="color:var(--accent)">{{ "{:,}".format(total|default(0)) }}</div></div>
+  <div class="metric"><div class="label">With Website</div><div class="value" style="color:var(--green)">{{ "{:,}".format(with_website|default(0)) }}</div></div>
+  <div class="metric"><div class="label">Without Website</div><div class="value" style="color:var(--red)">{{ "{:,}".format(without_website|default(0)) }}</div></div>
+  <div class="metric"><div class="label">Coverage</div><div class="value" style="color:var(--orange)">{{ coverage|default(0) }}%</div></div>
+  <div class="metric"><div class="label">Organizations</div><div class="value" style="color:#9c27b0">{{ organizations|default(0) }}</div></div>
+  <div class="metric"><div class="label">Source Records</div><div class="value" style="color:#00bcd4">{{ "{:,}".format(source_records|default(0)) }}</div></div>
+</div>
+
+<!-- Charts -->
+<div class="section-header"><div class="dot" style="background:var(--green)"></div><h2>Analytics</h2></div>
+<div class="grid2">
+  <div class="card">
+    <h3>Facilities by State (Top 20)</h3>
+    <canvas id="chart-states" height="280"></canvas>
+  </div>
+  <div class="card">
+    <h3>Facility Types</h3>
+    <canvas id="chart-types" height="280"></canvas>
+  </div>
+</div>
+
+<div class="footer">Healthcare Facility Discovery Platform &middot; Powered by CMS, NPPES, Serper.dev</div>
+
+</div>
+
+<script>
+Chart.defaults.color = '#666';
+Chart.defaults.borderColor = '#1a1a3a';
+const stateData = {{ by_state|tojson|safe }};
+const typeData = {{ by_type|tojson|safe }};
+
+if (Object.keys(stateData).length > 0) {
+  new Chart(document.getElementById('chart-states'), {
+    type: 'bar',
+    data: {labels: Object.keys(stateData), datasets: [{label:'Facilities', data:Object.values(stateData),
+      backgroundColor: Object.values(stateData).map((_,i) => `hsla(${195 + i*3}, 80%, ${55 + i}%, 0.8)`),
+      borderRadius: 4, borderSkipped: false}]},
+    options: {responsive:true, plugins:{legend:{display:false}},
+      scales:{x:{grid:{display:false},ticks:{font:{size:10}}},y:{grid:{color:'#151530'},ticks:{font:{size:10}}}}}
+  });
+}
+if (Object.keys(typeData).length > 0) {
+  const colors = ['#4fc3f7','#4caf50','#ff9800','#e85d4a','#9c27b0','#00bcd4','#ff5722','#795548','#607d8b','#e91e63'];
+  new Chart(document.getElementById('chart-types'), {
+    type: 'doughnut',
+    data: {labels: Object.keys(typeData), datasets: [{data:Object.values(typeData), backgroundColor:colors, borderWidth:0, hoverOffset:8}]},
+    options: {responsive:true, cutout:'65%', plugins:{legend:{position:'bottom',labels:{padding:12,usePointStyle:true,pointStyle:'circle',font:{size:11}}}}}
+  });
+}
+
+let polling = null;
+
+function startResolve() {
+  const state = document.getElementById('resolve-state').value;
+  const limit = document.getElementById('resolve-limit').value;
+  disableAll(); showLog();
+  fetch('/pipeline/resolve-only', {method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({state:state||null,limit:parseInt(limit)})
+  }).then(r=>r.json()).then(d=>{if(d.error){alert(d.error);enableAll();return;}polling=setInterval(pollStatus,1500);});
+}
+
+function startPipeline() {
+  const stateVal = document.getElementById('inp-states').value;
+  const states = stateVal || null;
+  const resolve = document.getElementById('inp-resolve').value;
+  disableAll(); showLog();
+  fetch('/pipeline/start',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({states:states||null,resolve_limit:parseInt(resolve),skip_supplemental:document.getElementById('chk-skip-supp').checked})
+  }).then(r=>r.json()).then(d=>{if(d.error){alert(d.error);enableAll();return;}polling=setInterval(pollStatus,1500);});
+}
+
+function disableAll(){
+  document.getElementById('btn-start').disabled=true;
+  document.getElementById('btn-resolve').disabled=true;
+  document.getElementById('status-badge').classList.remove('hidden');
+}
+function enableAll(){
+  document.getElementById('btn-start').disabled=false;
+  document.getElementById('btn-resolve').disabled=false;
+  document.getElementById('status-badge').classList.add('hidden');
+}
+function showLog(){document.getElementById('log-box').style.display='block';document.getElementById('log-box').innerHTML='';}
+
+function pollStatus() {
+  fetch('/pipeline/status').then(r=>r.json()).then(d=>{
+    const bar = document.getElementById('progress-bar');
+    bar.style.width = d.progress+'%';
+    bar.textContent = d.progress+'%';
+    document.getElementById('step-label').textContent = d.step || 'Processing...';
+    const elapsed = formatTime(d.elapsed);
+    const stepsLeft = d.total_steps - d.step_number;
+    const avg = d.step_number>0?Math.round(d.elapsed/d.step_number):0;
+    const eta = stepsLeft>0&&avg>0?'~'+formatTime(stepsLeft*avg)+' left':'';
+    document.getElementById('time-info').textContent = `${elapsed} elapsed ${eta?'| '+eta:''}`;
+    const logBox = document.getElementById('log-box');
+    logBox.innerHTML = d.logs.map(l=>{
+      if(l.includes('ERROR')||l.includes('error')||l.includes('FATAL'))return`<div class="err">${esc(l)}</div>`;
+      if(l.includes('DONE')||l.includes('Complete')||l.includes('==='))return`<div class="ok">${esc(l)}</div>`;
+      if(l.includes('Step'))return`<div class="info">${esc(l)}</div>`;
+      return`<div>${esc(l)}</div>`;
+    }).join('');
+    logBox.scrollTop=logBox.scrollHeight;
+    if(!d.running){
+      clearInterval(polling);enableAll();
+      if(d.progress>=100){bar.classList.add('done');setTimeout(()=>location.reload(),2500);}
+      if(d.error)bar.classList.add('error');
+    }
+  });
+}
+
+function formatTime(s){if(!s||s<0)return'0s';if(s<60)return s+'s';const m=Math.floor(s/60),sec=s%60;if(m<60)return m+'m '+sec+'s';return Math.floor(m/60)+'h '+m%60+'m';}
+function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML;}
+fetch('/pipeline/status').then(r=>r.json()).then(d=>{if(d.running){disableAll();showLog();polling=setInterval(pollStatus,1500);}});
+</script>
+</body>
+</html>

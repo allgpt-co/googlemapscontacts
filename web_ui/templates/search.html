@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block title %}Search{% endblock %}
+{% block content %}
+<div class="topbar"><h1>Full-Text Search</h1></div>
+<form method="get" class="filter-bar"><input name="q" value="{{ q }}" placeholder="Search facilities..." style="width:400px"><button type="submit" class="btn btn-primary">Search</button></form>
+{% if q %}<p style="color:#888;margin-bottom:1rem">{{ results|length }} results for "{{ q }}"</p>{% endif %}
+{% if results %}
+<table><tr><th>Name</th><th>Type</th><th>City</th><th>State</th><th>Website</th></tr>
+{% for f in results %}<tr><td><a href="/facilities/{{ f.location_id }}">{{ f.facility_name }}</a></td><td>{{ f.facility_type or '—' }}</td><td>{{ f.city or '—' }}</td><td>{{ f.state or '—' }}</td><td>{{ (f.website_domain or '—')[:25] }}</td></tr>{% endfor %}</table>
+{% elif q %}<p style="color:#888;text-align:center;padding:2rem">No results found.</p>{% endif %}
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block title %}Changelog{% endblock %}
+{% block content %}
+<div class="topbar"><h1>Change Log</h1></div>
+<form method="get" class="filter-bar"><label>Since:</label><input name="since" type="date" value="{{ since }}"><button type="submit" class="btn btn-primary">Filter</button></form>
+<p style="color:#888;margin-bottom:.5rem">{{ changes|length }} changes</p>
+<table><tr><th>Date</th><th>Facility</th><th>City</th><th>State</th><th>Field</th><th>Old Value</th><th>New Value</th></tr>
+{% for c in changes %}<tr><td>{{ (c.detected_at or '')[:10] }}</td><td>{{ c.facility_name or c.location_id }}</td><td>{{ c.city or '' }}</td><td>{{ c.state or '' }}</td><td>{{ c.field_name }}</td><td>{{ (c.old_value or '')[:25] }}</td><td>{{ (c.new_value or '')[:25] }}</td></tr>{% endfor %}
+</table>
+{% if not changes %}<p style="color:#888;text-align:center;padding:2rem">No changes in this period.</p>{% endif %}
+{% endblock %}

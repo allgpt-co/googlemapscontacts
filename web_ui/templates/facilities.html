@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Facilities</title>
+<style>
+:root{--bg:#08081a;--card:#0e0e24;--border:#1a1a3a;--accent:#4fc3f7;--green:#4caf50;--red:#e85d4a;--text:#d4d4d4;--muted:#666}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',-apple-system,sans-serif;background:var(--bg);color:var(--text)}
+a{color:var(--accent);text-decoration:none}a:hover{opacity:.85}
+.nav{background:linear-gradient(135deg,#0a0a2e,#12122a);padding:.8rem 2rem;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100}
+.nav-brand{display:flex;align-items:center;gap:.7rem}.nav-brand .icon{width:32px;height:32px;background:linear-gradient(135deg,var(--accent),#0288d1);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1rem}
+.nav-brand h1{color:#fff;font-size:1.1rem;font-weight:600}
+.nav-links{display:flex;gap:.3rem}.nav-links a{padding:.5rem 1rem;border-radius:8px;color:var(--muted);font-size:.85rem;font-weight:500;transition:all .2s}
+.nav-links a:hover{color:var(--text);background:rgba(255,255,255,.05)}.nav-links a.active{color:var(--accent);background:rgba(79,195,247,.1)}
+.container{max-width:1400px;margin:0 auto;padding:1.5rem 2rem}
+.page-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.2rem}
+.page-header h2{font-size:1.2rem;font-weight:600}.page-header .total{color:var(--muted);font-size:.85rem}
+.filters{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:1.2rem;background:var(--card);padding:.8rem 1rem;border-radius:12px;border:1px solid var(--border);align-items:center}
+.filters select,.filters input{background:#141430;border:1px solid #252550;color:var(--text);padding:.45rem .7rem;border-radius:8px;font-size:.82rem}
+.filters select:focus,.filters input:focus{outline:none;border-color:var(--accent)}
+.btn{padding:.45rem .9rem;border:none;border-radius:8px;font-size:.82rem;font-weight:600;cursor:pointer;background:var(--accent);color:#000;transition:all .15s}
+.btn:hover{filter:brightness(1.1)}
+.btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border)}.btn-ghost:hover{color:var(--text);border-color:var(--muted)}
+table{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border-radius:12px;overflow:hidden;border:1px solid var(--border)}
+thead{background:#0a0a20}
+th{text-align:left;color:var(--muted);font-size:.7rem;padding:.7rem .6rem;text-transform:uppercase;letter-spacing:.5px;font-weight:600;border-bottom:1px solid var(--border)}
+td{padding:.6rem;font-size:.82rem;border-bottom:1px solid #0d0d20}
+tr:hover td{background:rgba(79,195,247,.02)}
+.facility-name{font-weight:500;color:var(--text)}.facility-name:hover{color:var(--accent)}
+.tag{display:inline-block;padding:.15rem .5rem;border-radius:6px;font-size:.68rem;font-weight:600}
+.tag-web{background:rgba(76,175,80,.15);color:var(--green)}.tag-noweb{background:rgba(232,93,74,.12);color:var(--red)}
+.tag-type{background:rgba(79,195,247,.1);color:var(--accent)}
+.conf-bar{display:inline-block;width:50px;height:6px;background:#1a1a3a;border-radius:3px;position:relative;vertical-align:middle}
+.conf-fill{height:100%;border-radius:3px;position:absolute;left:0;top:0}
+.pager{display:flex;justify-content:center;gap:.4rem;margin-top:1.2rem}
+.pager a{padding:.35rem .7rem;background:var(--card);border:1px solid var(--border);border-radius:6px;color:var(--muted);font-size:.82rem;transition:all .15s}
+.pager a:hover{border-color:var(--accent);color:var(--text)}.pager a.active{background:var(--accent);color:#000;border-color:var(--accent)}
+.empty{text-align:center;padding:3rem;color:var(--muted)}
+</style></head><body>
+<div class="nav"><div class="nav-brand"><div class="icon">&#9764;</div><h1>Healthcare Facility Discovery</h1></div><div class="nav-links"><a href="/">Dashboard</a><a href="/facilities" class="active">Facilities</a><a href="/map">Map</a><a href="/export">Export</a></div></div>
+<div class="container">
+<div class="page-header"><h2>Facilities</h2><div class="total">{{total|default(0)}} results</div></div>
+
+<form class="filters" method="GET">
+<select name="state"><option value="">All States</option>{% for s in states %}<option value="{{s}}" {% if s==current_state %}selected{% endif %}>{{s}}</option>{% endfor %}</select>
+<select name="type"><option value="">All Types</option>{% for t in types %}<option value="{{t}}" {% if t==current_type %}selected{% endif %}>{{t}}</option>{% endfor %}</select>
+<select name="website"><option value="">All</option><option value="yes" {% if current_website=='yes' %}selected{% endif %}>&#10003; With Website</option><option value="no" {% if current_website=='no' %}selected{% endif %}>&#10007; Without Website</option></select>
+<input name="q" placeholder="Search facilities..." value="{{search}}" style="width:200px">
+<button class="btn">Search</button>
+{% if current_state or current_type or search or current_website %}<a href="/facilities" class="btn btn-ghost" style="font-size:.75rem">Clear All</a>{% endif %}
+</form>
+
+<table>
+<thead><tr><th>Facility Name</th><th>Type</th><th>City</th><th>State</th><th>Phone</th><th>Website</th><th>Confidence</th></tr></thead>
+<tbody>
+{% for f in facilities %}
+<tr>
+  <td><a href="/facilities/{{f.location_id}}" class="facility-name">{{f.facility_name or '—'}}</a></td>
+  <td><span class="tag tag-type">{{f.facility_type or '—'}}</span></td>
+  <td>{{f.city or '—'}}</td>
+  <td>{{f.state or '—'}}</td>
+  <td style="font-variant-numeric:tabular-nums">{{f.phone_primary or '—'}}</td>
+  <td>{% if f.website_url %}<a href="{{f.website_url}}" target="_blank"><span class="tag tag-web">&#10003; Website</span></a>{% else %}<span class="tag tag-noweb">&#10007; None</span>{% endif %}</td>
+  <td>
+    <span class="conf-bar"><span class="conf-fill" style="width:{{((f.entity_confidence or 0)*100)|int}}%;background:{% if (f.entity_confidence or 0) > 0.6 %}var(--green){% elif (f.entity_confidence or 0) > 0.3 %}var(--accent){% else %}var(--red){% endif %}"></span></span>
+    <span style="font-size:.72rem;color:var(--muted);margin-left:.3rem">{{(f.entity_confidence or 0)|round(2)}}</span>
+  </td>
+</tr>
+{% endfor %}
+{% if not facilities %}<tr><td colspan="7" class="empty">No facilities found. Run the pipeline first or adjust filters.</td></tr>{% endif %}
+</tbody></table>
+
+{% if total_pages > 1 %}
+<div class="pager">
+{% if page>1 %}<a href="?page={{page-1}}&state={{current_state}}&type={{current_type}}&website={{current_website}}&q={{search}}">&#8249; Prev</a>{% endif %}
+{% for p in range(1,total_pages+1) %}{% if (p-page)|abs<4 or p==1 or p==total_pages %}<a href="?page={{p}}&state={{current_state}}&type={{current_type}}&website={{current_website}}&q={{search}}" {% if p==page %}class="active"{% endif %}>{{p}}</a>{% elif (p-page)|abs==4 %}<span style="color:var(--muted)">…</span>{% endif %}{% endfor %}
+{% if page<total_pages %}<a href="?page={{page+1}}&state={{current_state}}&type={{current_type}}&website={{current_website}}&q={{search}}">Next &#8250;</a>{% endif %}
+</div>{% endif %}
+</div></body></html>

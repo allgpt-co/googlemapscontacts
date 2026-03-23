@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% block title %}Admin{% endblock %}
+{% block content %}
+<div class="topbar"><h1>Admin Dashboard</h1></div>
+<div class="cards">
+  <div class="card"><div class="label">DB Size</div><div class="value">{{ db_size }} MB</div></div>
+  <div class="card"><div class="label">Facilities</div><div class="value">{{ "{:,}".format(stats.get('total_facilities', 0)) }}</div></div>
+  <div class="card"><div class="label">Pending Reviews</div><div class="value">{{ reviews_pending }}</div></div>
+  <div class="card"><div class="label">Discovery Jobs</div><div class="value">{{ "{:,}".format(stats.get('total_discovery_jobs', 0)) }}</div></div>
+</div>
+<h3 style="margin:1rem 0 .5rem">Recent Discovery Jobs</h3>
+<table><tr><th>ID</th><th>Type</th><th>State</th><th>Category</th><th>Status</th><th>Results</th><th>Created</th></tr>
+{% for j in jobs %}<tr><td>{{ j.job_id }}</td><td>{{ j.job_type or '' }}</td><td>{{ j.state or '' }}</td><td>{{ j.category or '' }}</td>
+<td><span class="badge {% if j.status=='completed' %}badge-green{% elif j.status=='failed' %}badge-red{% else %}badge-yellow{% endif %}">{{ j.status }}</span></td>
+<td>{{ j.results_count or 0 }}</td><td>{{ (j.created_at or '')[:16] }}</td></tr>{% endfor %}
+</table>
+<h3 style="margin:1rem 0 .5rem">Jobs by Status</h3>
+<div class="cards">
+{% for status, count in stats.get('jobs_by_status', {}).items() %}
+<div class="card"><div class="label">{{ status }}</div><div class="value">{{ count }}</div></div>
+{% endfor %}
+</div>
+{% endblock %}

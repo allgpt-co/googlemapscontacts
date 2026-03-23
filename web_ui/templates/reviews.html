@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block title %}Reviews{% endblock %}
+{% block content %}
+<div class="topbar"><h1>Review Queue</h1><span style="color:#888">{{ reviews|length }} pending</span></div>
+{% for r in reviews %}
+<div class="card" style="text-align:left;margin-bottom:.8rem">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <div><strong>{{ r.facility_name or 'Facility #' ~ r.location_id }}</strong> — {{ r.city or '' }}, {{ r.state or '' }}</div>
+    <span class="badge badge-yellow">{{ r.review_type }}</span>
+  </div>
+  <p style="color:#888;font-size:.8rem;margin:.3rem 0">Priority: {{ r.priority }} | {{ (r.created_at or '')[:10] }}</p>
+  {% if r.context_json %}<p style="font-size:.8rem;color:#666">{{ r.context_json[:200] }}</p>{% endif %}
+  <form method="post" action="/reviews/{{ r.review_id }}/resolve" style="margin-top:.5rem;display:flex;gap:.3rem">
+    <button name="action" value="approve" class="btn btn-success">Approve</button>
+    <button name="action" value="reject" class="btn btn-danger">Reject</button>
+    <button name="action" value="skip" class="btn btn-secondary">Skip</button>
+  </form>
+</div>
+{% endfor %}
+{% if not reviews %}<p style="color:#888;text-align:center;padding:2rem">No pending reviews.</p>{% endif %}
+{% endblock %}

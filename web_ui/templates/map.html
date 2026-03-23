@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Map View</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<style>
+:root{--bg:#08081a;--card:#0e0e24;--border:#1a1a3a;--accent:#4fc3f7;--green:#4caf50;--red:#e85d4a;--text:#d4d4d4;--muted:#666}
+*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Inter',-apple-system,sans-serif;background:var(--bg);color:var(--text)}a{color:var(--accent);text-decoration:none}
+.nav{background:linear-gradient(135deg,#0a0a2e,#12122a);padding:.8rem 2rem;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:1001}
+.nav-brand{display:flex;align-items:center;gap:.7rem}.nav-brand .icon{width:32px;height:32px;background:linear-gradient(135deg,var(--accent),#0288d1);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1rem}
+.nav-brand h1{color:#fff;font-size:1.1rem;font-weight:600}
+.nav-links{display:flex;gap:.3rem}.nav-links a{padding:.5rem 1rem;border-radius:8px;color:var(--muted);font-size:.85rem;font-weight:500;transition:all .2s}.nav-links a:hover{color:var(--text);background:rgba(255,255,255,.05)}.nav-links a.active{color:var(--accent);background:rgba(79,195,247,.1)}
+#map{height:calc(100vh - 56px);width:100%}
+.map-panel{position:absolute;top:70px;right:12px;z-index:1000;background:var(--card);padding:1rem;border-radius:12px;border:1px solid var(--border);min-width:180px;backdrop-filter:blur(10px)}
+.map-panel select{width:100%;background:#141430;border:1px solid #252550;color:var(--text);padding:.45rem .7rem;border-radius:8px;font-size:.82rem;margin-bottom:.5rem}
+.map-panel .stat{color:var(--muted);font-size:.75rem;margin-top:.3rem}
+.legend{position:absolute;bottom:30px;left:12px;z-index:1000;background:var(--card);padding:.6rem 1rem;border-radius:10px;border:1px solid var(--border);font-size:.75rem;display:flex;gap:1rem}
+.legend span{display:flex;align-items:center;gap:.3rem}
+.legend .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+</style></head><body>
+<div class="nav"><div class="nav-brand"><div class="icon">&#9764;</div><h1>Healthcare Facility Discovery</h1></div><div class="nav-links"><a href="/">Dashboard</a><a href="/facilities">Facilities</a><a href="/map" class="active">Map</a><a href="/export">Export</a></div></div>
+<div style="position:relative">
+<div id="map"></div>
+<div class="map-panel">
+  <select id="state-filter" onchange="loadMarkers()"><option value="">All States</option></select>
+  <div class="stat" id="count">Loading...</div>
+</div>
+<div class="legend"><span><span class="dot" style="background:var(--green)"></span> Has website</span><span><span class="dot" style="background:var(--red)"></span> No website</span></div>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const map=L.map('map',{zoomControl:false}).setView([39.8,-98.5],4);
+L.control.zoom({position:'bottomright'}).addTo(map);
+L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{attribution:'&copy; CartoDB',maxZoom:18}).addTo(map);
+let markers=L.layerGroup().addTo(map);
+
+fetch('/api/map-data?limit=1').then(()=>{
+  const sel=document.getElementById('state-filter');
+  ['AL','AK','AZ','AR','CA','CO','CT','DE','DC','FL','GA','HI','ID','IL','IN','IA','KS','KY','LA','ME','MD','MA','MI','MN','MS','MO','MT','NE','NV','NH','NJ','NM','NY','NC','ND','OH','OK','OR','PA','RI','SC','SD','TN','TX','UT','VT','VA','WA','WV','WI','WY'].forEach(s=>{
+    const o=document.createElement('option');o.value=s;o.textContent=s;sel.appendChild(o);
+  });
+});
+
+function loadMarkers(){
+  const state=document.getElementById('state-filter').value;
+  markers.clearLayers();document.getElementById('count').textContent='Loading...';
+  fetch(`/api/map-data?state=${state}&limit=5000`).then(r=>r.json()).then(data=>{
+    let withWeb=0,noWeb=0;
+    data.forEach(f=>{
+      const color=f.web?'#4caf50':'#e85d4a';
+      if(f.web)withWeb++;else noWeb++;
+      const c=L.circleMarker([f.lat,f.lng],{radius:5,fillColor:color,color:color,weight:1,opacity:.7,fillOpacity:.5});
+      c.bindPopup(`<div style="font-family:sans-serif"><b>${f.name}</b><br>${f.city}, ${f.state}<br><span style="color:#888">${f.type||'Unknown'}</span><br><a href="/facilities/${f.id}">View details →</a></div>`);
+      markers.addLayer(c);
+    });
+    document.getElementById('count').innerHTML=`<b>${data.length.toLocaleString()}</b> facilities<br><span style="color:#4caf50">${withWeb}</span> with web · <span style="color:#e85d4a">${noWeb}</span> without`;
+    if(data.length>0&&state){const lats=data.map(d=>d.lat),lngs=data.map(d=>d.lng);map.fitBounds([[Math.min(...lats),Math.min(...lngs)],[Math.max(...lats),Math.max(...lngs)]],{padding:[30,30]});}
+  });
+}
+loadMarkers();
+</script></body></html>

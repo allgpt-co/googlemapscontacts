@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>{% block title %}Healthcare Discovery{% endblock %}</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,'Segoe UI',Roboto,sans-serif;background:#121212;color:#e0e0e0;display:flex;min-height:100vh}
+a{color:#4fc3f7;text-decoration:none}a:hover{text-decoration:underline}
+.sidebar{width:220px;background:#1a1a2e;padding:1rem 0;position:fixed;height:100vh;overflow-y:auto}
+.sidebar h2{color:#4fc3f7;padding:0 1rem 1rem;font-size:1rem;border-bottom:1px solid #2a2a4a}
+.sidebar a{display:block;padding:.6rem 1rem;color:#aaa;font-size:.85rem;border-left:3px solid transparent}
+.sidebar a:hover,.sidebar a.active{color:#4fc3f7;background:#16213e;border-left-color:#4fc3f7;text-decoration:none}
+.main{margin-left:220px;padding:1.5rem;flex:1;min-width:0}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem}
+.topbar h1{font-size:1.4rem;color:#fff}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:1rem;margin-bottom:1.5rem}
+.card{background:#1e1e3a;border:1px solid #2a2a4a;border-radius:8px;padding:1rem;text-align:center}
+.card .label{color:#888;font-size:.75rem;text-transform:uppercase;letter-spacing:1px}
+.card .value{color:#4fc3f7;font-size:1.6rem;font-weight:700;margin:.3rem 0}
+.card .sub{color:#666;font-size:.75rem}
+table{width:100%;border-collapse:collapse;background:#1a1a2e;border-radius:8px;overflow:hidden;margin-bottom:1rem}
+th{background:#16213e;color:#4fc3f7;padding:.6rem .8rem;text-align:left;font-size:.8rem;text-transform:uppercase}
+td{padding:.5rem .8rem;border-bottom:1px solid #2a2a4a;font-size:.85rem}
+tr:hover{background:#16213e33}
+.badge{display:inline-block;padding:.15rem .5rem;border-radius:999px;font-size:.7rem;font-weight:700}
+.badge-green{background:#4caf50;color:#000}.badge-red{background:#e85d4a;color:#fff}
+.badge-blue{background:#2196f3;color:#fff}.badge-yellow{background:#ff9800;color:#000}
+.btn{display:inline-block;padding:.4rem .8rem;border-radius:4px;border:none;cursor:pointer;font-size:.8rem;font-weight:600}
+.btn-primary{background:#4fc3f7;color:#000}.btn-danger{background:#e85d4a;color:#fff}
+.btn-success{background:#4caf50;color:#000}.btn-secondary{background:#555;color:#fff}
+input,select{background:#1a1a2e;color:#e0e0e0;border:1px solid #2a2a4a;padding:.4rem .6rem;border-radius:4px;font-size:.85rem}
+.filter-bar{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin-bottom:1rem;padding:.8rem;background:#1a1a2e;border-radius:8px}
+.pagination{display:flex;gap:.5rem;justify-content:center;padding:1rem}
+.chart-container{background:#1a1a2e;border-radius:8px;padding:1rem;margin-bottom:1rem}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media(max-width:768px){.sidebar{display:none}.main{margin-left:0}.two-col{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav class="sidebar">
+  <h2>Healthcare Discovery</h2>
+  <a href="/" {% if request.path=='/' %}class="active"{% endif %}>Dashboard</a>
+  <a href="/facilities" {% if '/facilities' in request.path and '/facilities/' not in request.path %}class="active"{% endif %}>Facilities</a>
+  <a href="/search" {% if request.path=='/search' %}class="active"{% endif %}>Search</a>
+  <a href="/map" {% if request.path=='/map' %}class="active"{% endif %}>Map View</a>
+  <a href="/reviews" {% if request.path=='/reviews' %}class="active"{% endif %}>Reviews</a>
+  <a href="/export" {% if request.path=='/export' %}class="active"{% endif %}>Export</a>
+  <a href="/coverage" {% if request.path=='/coverage' %}class="active"{% endif %}>Coverage</a>
+  <a href="/changelog" {% if request.path=='/changelog' %}class="active"{% endif %}>Changelog</a>
+  <a href="/admin" {% if request.path=='/admin' %}class="active"{% endif %}>Admin</a>
+</nav>
+<div class="main">
+  {% block content %}{% endblock %}
+</div>
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>{{ f.facility_name }}</title>
+<style>
+:root{--bg:#08081a;--card:#0e0e24;--border:#1a1a3a;--accent:#4fc3f7;--green:#4caf50;--red:#e85d4a;--text:#d4d4d4;--muted:#666}
+*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Inter',-apple-system,sans-serif;background:var(--bg);color:var(--text)}a{color:var(--accent);text-decoration:none}
+.nav{background:linear-gradient(135deg,#0a0a2e,#12122a);padding:.8rem 2rem;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100}
+.nav-brand{display:flex;align-items:center;gap:.7rem}.nav-brand .icon{width:32px;height:32px;background:linear-gradient(135deg,var(--accent),#0288d1);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1rem}
+.nav-brand h1{color:#fff;font-size:1.1rem;font-weight:600}
+.nav-links{display:flex;gap:.3rem}.nav-links a{padding:.5rem 1rem;border-radius:8px;color:var(--muted);font-size:.85rem;font-weight:500;transition:all .2s}.nav-links a:hover{color:var(--text);background:rgba(255,255,255,.05)}
+.container{max-width:1100px;margin:0 auto;padding:1.5rem 2rem}
+.breadcrumb{font-size:.8rem;color:var(--muted);margin-bottom:1rem}
+.hero{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:2rem;margin-bottom:1.5rem;border-left:4px solid var(--accent)}
+.hero h2{font-size:1.4rem;font-weight:700;margin-bottom:.5rem;color:#fff}
+.hero-meta{display:flex;gap:1rem;flex-wrap:wrap;margin-top:.8rem}
+.hero-meta .tag{padding:.25rem .7rem;border-radius:6px;font-size:.75rem;font-weight:600}
+.tag-type{background:rgba(79,195,247,.12);color:var(--accent)}.tag-active{background:rgba(76,175,80,.12);color:var(--green)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem}@media(max-width:700px){.grid2{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.5rem}
+.card h3{color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:1px;margin-bottom:1rem;font-weight:600}
+.field{margin-bottom:.7rem}.field .lbl{color:var(--muted);font-size:.68rem;text-transform:uppercase;letter-spacing:.5px;font-weight:600}.field .val{color:var(--text);font-size:.9rem;margin-top:.15rem}
+.score-pill{display:inline-flex;align-items:center;gap:.4rem;padding:.3rem .8rem;border-radius:8px;font-size:.85rem;font-weight:700}
+table{width:100%;border-collapse:separate;border-spacing:0;margin-top:.5rem;font-size:.8rem}
+th{text-align:left;color:var(--muted);font-size:.68rem;padding:.5rem;border-bottom:1px solid var(--border);text-transform:uppercase}
+td{padding:.5rem;border-bottom:1px solid #0d0d20}
+</style></head><body>
+<div class="nav"><div class="nav-brand"><div class="icon">&#9764;</div><h1>Healthcare Facility Discovery</h1></div><div class="nav-links"><a href="/">Dashboard</a><a href="/facilities">Facilities</a><a href="/map">Map</a><a href="/export">Export</a></div></div>
+<div class="container">
+<div class="breadcrumb"><a href="/facilities">Facilities</a> &rsaquo; {{f.facility_name}}</div>
+
+<div class="hero">
+  <h2>{{f.facility_name}}</h2>
+  <div style="color:var(--muted);font-size:.85rem">{{f.address_1 or ''}}{% if f.city %}, {{f.city}}{% endif %}{% if f.state %}, {{f.state}}{% endif %} {{f.zip or ''}}</div>
+  <div class="hero-meta">
+    <span class="tag tag-type">{{f.facility_type or 'Unknown'}}</span>
+    <span class="tag tag-active">{{f.status or 'active'}}</span>
+    {% if f.website_url %}<a href="{{f.website_url}}" target="_blank" style="font-size:.8rem">&#127760; {{f.website_domain or f.website_url}}</a>{% endif %}
+  </div>
+</div>
+
+<div class="grid2">
+<div class="card">
+  <h3>Contact &amp; Location</h3>
+  <div class="field"><div class="lbl">Phone</div><div class="val">{{f.phone_primary or '—'}}</div></div>
+  <div class="field"><div class="lbl">Website</div><div class="val">{% if f.website_url %}<a href="{{f.website_url}}" target="_blank">{{f.website_url}}</a>{% else %}Not found{% endif %}</div></div>
+  <div class="field"><div class="lbl">Address</div><div class="val">{{f.address_1 or '—'}}</div></div>
+  <div class="field"><div class="lbl">City / State / ZIP</div><div class="val">{{f.city or '—'}}, {{f.state or '—'}} {{f.zip or ''}}</div></div>
+  <div class="field"><div class="lbl">Coordinates</div><div class="val">{% if f.lat %}{{f.lat}}, {{f.lng}}{% else %}—{% endif %}</div></div>
+  <div class="field"><div class="lbl">Specialties</div><div class="val">{{f.specialties or '—'}}</div></div>
+</div>
+<div class="card">
+  <h3>Data Quality</h3>
+  <div class="field"><div class="lbl">Entity Confidence</div><div class="val">
+    <span class="score-pill" style="background:{% if (f.entity_confidence or 0) > 0.6 %}rgba(76,175,80,.15);color:var(--green){% elif (f.entity_confidence or 0) > 0.3 %}rgba(79,195,247,.15);color:var(--accent){% else %}rgba(232,93,74,.15);color:var(--red){% endif %}">{{(f.entity_confidence or 0)|round(3)}}</span>
+  </div></div>
+  <div class="field"><div class="lbl">Website Confidence</div><div class="val">
+    <span class="score-pill" style="background:rgba(79,195,247,.1);color:var(--accent)">{{(f.website_confidence or 0)|round(3)}}</span>
+  </div></div>
+  <div class="field"><div class="lbl">NPI</div><div class="val">{{f.npi_ids or '—'}}</div></div>
+  <div class="field"><div class="lbl">CMS ID</div><div class="val">{{f.cms_ids or '—'}}</div></div>
+  <div class="field"><div class="lbl">QA Flags</div><div class="val">{{f.qa_flags or 'None'}}</div></div>
+  <div class="field"><div class="lbl">Last Verified</div><div class="val">{{f.last_verified_at or 'Never'}}</div></div>
+  <div class="field"><div class="lbl">Created</div><div class="val">{{(f.created_at or '')[:19]}}</div></div>
+</div>
+</div>
+
+{% if sources %}
+<div class="card" style="margin-bottom:1.5rem">
+<h3>Source Records ({{sources|length}})</h3>
+<table><thead><tr><th>Source</th><th>Raw Name</th><th>Raw Phone</th><th>Raw Website</th><th>Fetched</th></tr></thead><tbody>
+{% for s in sources %}<tr><td><span class="tag tag-type">{{s.source_type}}</span></td><td>{{s.raw_name or '—'}}</td><td>{{s.raw_phone or '—'}}</td><td>{{(s.raw_website or '—')[:40]}}</td><td>{{(s.fetched_at or '')[:10]}}</td></tr>{% endfor %}
+</tbody></table>
+</div>
+{% endif %}
+</div></body></html>
