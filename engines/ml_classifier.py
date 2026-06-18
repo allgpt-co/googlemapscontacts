@@ -13,6 +13,8 @@ class TextClassifier:
         self.labels = []
 
     def _tokenize(self, text):
+        if isinstance(text, list):
+            text = ' '.join(text)
         return re.findall(r'[a-z]+', (text or '').lower())
 
     def _compute_tf(self, tokens):

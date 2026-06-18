@@ -28,6 +28,16 @@ def get_connection(db_path: str = None) -> sqlite3.Connection:
     path = db_path or DATABASE_PATH
     if not hasattr(_local, "connections"):
         _local.connections = {}
+        
+    # Check if we have a connection and if it's still open
+    if path in _local.connections and _local.connections[path] is not None:
+        try:
+            # Quick check if connection is open
+            _local.connections[path].execute("SELECT 1")
+        except sqlite3.ProgrammingError:
+            # Connection is closed, need a new one
+            _local.connections[path] = None
+
     if path not in _local.connections or _local.connections[path] is None:
         conn = sqlite3.connect(path, timeout=30)
         conn.row_factory = sqlite3.Row
@@ -99,6 +109,7 @@ def init_db(db_path: str = None) -> None:
             npi_ids TEXT,
             cms_ids TEXT,
             source_ids TEXT,
+            merged_into_id INTEGER,
             status TEXT DEFAULT 'active',
             website_confidence REAL DEFAULT 0.0,
             entity_confidence REAL DEFAULT 0.0,
@@ -573,13 +584,13 @@ def get_stats(db_path: str = None) -> Dict[str, Any]:
     cur = conn.execute(
         "SELECT state, COUNT(*) as cnt FROM facilities GROUP BY state ORDER BY cnt DESC"
     )
-    stats["facilities_by_state"] = {row["state"]: row["cnt"] for row in cur.fetchall()}
+    stats["facilities_by_state"] = {(row["state"] or "Unknown"): row["cnt"] for row in cur.fetchall()}
 
     # Facilities by type
     cur = conn.execute(
         "SELECT facility_type, COUNT(*) as cnt FROM facilities GROUP BY facility_type ORDER BY cnt DESC"
     )
-    stats["facilities_by_type"] = {row["facility_type"]: row["cnt"] for row in cur.fetchall()}
+    stats["facilities_by_type"] = {(row["facility_type"] or "Unknown"): row["cnt"] for row in cur.fetchall()}
 
     # Jobs by status
     cur = conn.execute(

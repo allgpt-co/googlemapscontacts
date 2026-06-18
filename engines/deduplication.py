@@ -458,7 +458,7 @@ def merge_facilities(keep_id, remove_id):
 
         # Update the kept facility with merged data
         if update_fields:
-            update_facility(conn, keep_id, update_fields)
+            update_facility(keep_id, update_fields)
 
         # Update source_records to point to keep_id
         try:

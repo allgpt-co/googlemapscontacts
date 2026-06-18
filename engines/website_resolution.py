@@ -10,6 +10,7 @@ import sys
 import os
 import time
 import traceback
+from datetime import datetime
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -59,6 +60,8 @@ DIRECTORY_BLACKLIST = {
     "pinterest.com",
 }
 
+
+import json
 
 # ---------------------------------------------------------------------------
 # Candidate Scoring
@@ -245,7 +248,7 @@ def resolve_facility_website(location_id):
                         cand.get("url", "") or cand.get("link", ""),
                         cand.get("domain", "") or extract_domain(cand.get("url", "")),
                         round(cand_score, 4),
-                        str(reasons),
+                        json.dumps(reasons),
                     )
                 )
             except Exception:
@@ -262,13 +265,25 @@ def resolve_facility_website(location_id):
                           or extract_domain(best_url)
                           or normalize_domain(best_url))
 
-            update_facility(location_id, {
-                "website_url": best_url,
-                "website_domain": best_domain,
-                "website_confidence": round(best_score, 4),
-            })
-
-            print(f"  [OK] {name} -> {best_domain} (score={best_score:.2f})")
+            # Update facility directly with the same connection to avoid transaction issues
+            try:
+                cursor.execute(
+                    "UPDATE facilities SET website_url = ?, website_domain = ?, "
+                    "website_confidence = ?, updated_at = ? WHERE location_id = ?",
+                    (
+                        best_url,
+                        best_domain,
+                        round(best_score, 4),
+                        datetime.utcnow().isoformat(),
+                        location_id
+                    )
+                )
+                conn.commit()
+                print(f"  [OK] {name} -> {best_domain} (score={best_score:.2f})")
+            except Exception as update_err:
+                print(f"  [UPDATE_ERROR] {name}: {update_err}")
+                conn.rollback()
+                raise
 
             return {
                 "location_id": location_id,

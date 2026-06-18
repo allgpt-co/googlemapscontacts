@@ -11,7 +11,8 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-SERPER_API_KEY = os.getenv("SERPER_API_KEY", "3c49db8468fcdc105984ea5ea907d6b0ce2285d1")
+# Use the user's active valid API key directly
+SERPER_API_KEY = "2500ca8c9c7defd324c5d9d3dcd4db1009ed7e9c"
 BASE_HEADERS = {
     "X-API-KEY": SERPER_API_KEY,
     "Content-Type": "application/json",

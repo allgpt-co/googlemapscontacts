@@ -741,7 +741,7 @@ def crawl_facility_website(location_id, max_depth=2):
                 "crawl_depth": 0,
                 "extracted_data": {"error": homepage_result["error"]},
             }
-            insert_crawl_result(conn, crawl_data)
+            insert_crawl_result(crawl_data)
             conn.close()
             return {
                 "location_id": location_id,
@@ -837,7 +837,7 @@ def crawl_facility_website(location_id, max_depth=2):
             "crawl_depth": max_depth,
             "extracted_data": extracted_data,
         }
-        insert_crawl_result(conn, crawl_record)
+        insert_crawl_result(crawl_record)
 
         # Update facility with enriched data
         update_fields = {}
@@ -867,7 +867,7 @@ def crawl_facility_website(location_id, max_depth=2):
         update_fields["crawl_status"] = "completed"
 
         if update_fields:
-            update_facility(conn, location_id, update_fields)
+            update_facility(location_id, update_fields)
 
         conn.close()
 
@@ -929,7 +929,7 @@ def crawl_all_facilities(limit=None, delay=2.0):
         "SELECT location_id FROM facilities "
         "WHERE status != 'merged' "
         "AND website_url IS NOT NULL AND website_url != '' "
-        "AND (crawl_status IS NULL OR crawl_status = 'pending') "
+        "AND location_id NOT IN (SELECT location_id FROM crawl_results) "
         "ORDER BY entity_confidence DESC"
     )
 

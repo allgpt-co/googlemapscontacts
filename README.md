@@ -1,8 +1,21 @@
 # US Healthcare Facility Discovery Platform
 
-A complete platform to discover, verify, and export **every healthcare facility in the United States** — hospitals, clinics, dialysis centers, nursing homes, hospices, and more.
+A complete platform to discover, verify, and export **every healthcare facility in the United States**.
 
-One-click pipeline from the browser. No terminal commands needed.
+---
+
+## Simple 8-Step Guide (Aasaan Bhasha Mein)
+
+Agar aapko technical terms samajhne mein mushkil ho rahi hai, toh ye raha bilkul simple explanation ki ye platform kaam kaise karta hai:
+
+1.  **Step 1: Hospital Ki List Lena** — Sabse pehle system sarkari (Govt) database se bade hospitals ka naam aur address nikalta hai.
+2.  **Step 2: Baaki Centers Add Karna** — Iske baad nursing homes aur dialysis centers jaise baaki healthcare spots ki info bhi govt sources se li jati hai.
+3.  **Step 3: Chote Clinics Ki Info** — NPI registry (ek sarkari list) ka use karke un chote clinics ko dhundha jata hai jo baaki jagah nahi milte.
+4.  **Step 4: Google Maps Par Search** — Ab system har city mein Google Maps par "Hospital" ya "Clinic" search karta hai taaki unki location aur phone number mil sake.
+5.  **Step 5: Data Ki Safai (Cleanup)** — Sabhi jagah se aaya hua data thoda messy hota hai. Is step mein spelling theek ki jati hai aur phone numbers ko ek sahi format mein set kiya jata hai.
+6.  **Step 6: Website Dhundhna** — Bahut se hospitals ki website pehle 5 steps mein nahi milti. Is step mein system khud Google par search karke unki sahi official website dhundhta hai.
+7.  **Step 8: Quality Check** — System check karta hai ki data kitna pakka (accurate) hai. Wo har hospital ko 0 se 1 ke beech ek number deta hai (1 matlab bilkul sahi data).
+8.  **Step 8: Excel File Download** — Sab kaam khatam hone ke baad, aap pura data ek Excel ya CSV file mein download kar sakte hain.
 
 ---
 
