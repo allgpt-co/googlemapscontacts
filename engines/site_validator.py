@@ -1,5 +1,5 @@
 """Broken site detection, parked domain detection, social-only flagging."""
-import sys, os, re, time
+import sys, os, re, time, json
 import requests
 from urllib.parse import urlparse
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -86,7 +86,13 @@ def validate_all_websites(limit=None):
         loc_id, url, qa_flags = row[0], row[1], row[2] or ""
         stats["total_checked"] += 1
         result = validate_website(url)
-        flags = set(qa_flags.split(",")) if qa_flags else set()
+        try:
+            parsed_flags = json.loads(qa_flags) if qa_flags else []
+            if not isinstance(parsed_flags, list):
+                parsed_flags = [parsed_flags]
+        except (json.JSONDecodeError, TypeError):
+            parsed_flags = [f.strip() for f in qa_flags.split(",")] if qa_flags else []
+        flags = set(parsed_flags)
         flags.discard("")
         if result["is_accessible"]:
             stats["accessible"] += 1
@@ -104,7 +110,7 @@ def validate_all_websites(limit=None):
             flags.add("expired_domain")
         if not result["ssl_valid"]:
             stats["ssl_invalid"] += 1
-        update_facility(loc_id, {"qa_flags": ",".join(flags)})
+        update_facility(loc_id, {"qa_flags": list(flags)})
         if stats["total_checked"] % 50 == 0:
             print(f"  Validated {stats['total_checked']}/{len(rows)}...")
         time.sleep(0.5)

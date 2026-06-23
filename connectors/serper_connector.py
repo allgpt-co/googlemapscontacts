@@ -204,17 +204,8 @@ def discover_facilities_in_area(category, city, state, num_results=100):
     except Exception as exc:
         print(f"[serper] Maps search failed for {query!r}: {exc}")
 
-    # --- Web search ---
-    try:
-        web_resp = search_web(query, num_results=num_results)
-        for item in web_resp.get("organic", []):
-            rec = _parse_organic_result(item, query)
-            key = rec["name"].strip().lower()
-            if key and key not in seen_names:
-                seen_names.add(key)
-                facilities.append(rec)
-    except Exception as exc:
-        print(f"[serper] Web search failed for {query!r}: {exc}")
+    # Note: Removed Web search to save API credits and avoid noisy organic results
+    # which usually just return Yelp/directories instead of actual facilities.
 
     print(f"[serper] Discovered {len(facilities)} unique facilities for {query!r}")
     return facilities
@@ -233,12 +224,11 @@ def resolve_website(facility_name, city, state, phone=None):
     Returns:
         List of candidate dicts: {url, domain, title, snippet, query_variant, position}.
     """
-    queries = [
-        f'"{facility_name}" {city} {state} official website',
-        f"{facility_name} {city} {state}",
-    ]
+    # Use a single query combining all available hints to save API credits
+    query = f"{facility_name} {city} {state}"
     if phone:
-        queries.append(f"{facility_name} {phone}")
+        query += f" {phone}"
+    queries = [query]
 
     candidates = []
     seen_urls = set()

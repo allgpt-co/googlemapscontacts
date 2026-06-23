@@ -463,7 +463,7 @@ def merge_facilities(keep_id, remove_id):
         # Update source_records to point to keep_id
         try:
             cursor.execute(
-                "UPDATE source_records SET location_id = ? WHERE location_id = ?",
+                "UPDATE source_records SET matched_location_id = ? WHERE matched_location_id = ?",
                 (keep_id, remove_id)
             )
         except Exception:

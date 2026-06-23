@@ -25,7 +25,7 @@ def _request_with_retry(url, params=None):
             resp = requests.get(url, params=params, timeout=60)
             if resp.status_code == 200:
                 return resp.json()
-            elif resp.status_code == 429:
+            if resp.status_code == 429:
                 wait = 2 ** attempt
                 print(f"[nppes] Rate limited (429). Retrying in {wait}s (attempt {attempt}/{MAX_RETRIES})")
                 time.sleep(wait)
@@ -70,7 +70,7 @@ def normalize_nppes_record(raw_result):
     mailing_addr = {}
     for addr in addresses:
         purpose = addr.get("address_purpose", "").upper()
-        if purpose == "LOCATION" or purpose == "PRACTICE":
+        if purpose in ('LOCATION', 'PRACTICE'):
             practice_addr = addr
         elif purpose == "MAILING":
             mailing_addr = addr
@@ -187,7 +187,7 @@ def fetch_providers_by_state(state, taxonomy_description=None):
         return _fetch_state_taxonomy(state, taxonomy_description)
 
     # Otherwise search across common healthcare organization taxonomies
-    COMMON_TAXONOMIES = [
+    common_taxonomies = [
         "Hospital",
         "Clinic/Center",
         "Nursing Facility",
@@ -200,12 +200,12 @@ def fetch_providers_by_state(state, taxonomy_description=None):
         "Rehabilitation",
     ]
 
-    print(f"[nppes] Fetching providers for {state} across {len(COMMON_TAXONOMIES)} taxonomies...")
+    print(f"[nppes] Fetching providers for {state} across {len(common_taxonomies)} taxonomies...")
 
     all_records = []
     seen_npis = set()
 
-    for tax in COMMON_TAXONOMIES:
+    for tax in common_taxonomies:
         batch = _fetch_state_taxonomy(state, tax)
         new_count = 0
         for rec in batch:

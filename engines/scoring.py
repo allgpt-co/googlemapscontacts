@@ -422,7 +422,9 @@ def score_all_facilities():
             stats["scored"] += 1
 
         except Exception as e:
+            import traceback
             print(f"  [ERROR] Scoring {location_id}: {e}")
+            traceback.print_exc()
             stats["errors"] += 1
 
         stats["total_processed"] += 1
@@ -515,6 +517,10 @@ def get_quality_report():
                 flags = json.loads(row[0]) if isinstance(row[0], str) else row[0]
                 if isinstance(flags, list):
                     for flag in flags:
+                        if isinstance(flag, dict):
+                            flag = json.dumps(flag)
+                        elif not isinstance(flag, str):
+                            flag = str(flag)
                         report["qa_flag_counts"][flag] = report["qa_flag_counts"].get(flag, 0) + 1
             except (json.JSONDecodeError, TypeError):
                 pass

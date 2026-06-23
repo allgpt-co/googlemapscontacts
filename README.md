@@ -329,7 +329,6 @@ To increase coverage cheaply: Use "Find Websites Only" button repeatedly.
 | `403 Forbidden` from Serper | API key expired. Get new one at serper.dev |
 | `database disk image is malformed` | Delete `healthcare_providers.db` and restart |
 | Pipeline stuck on Step 2 | Check "Skip govt data" or use smaller state (WY) |
-| `unhashable type: 'dict'` | Known scoring bug — scoring still errors on some records, non-critical |
 | Port 5000 in use | Kill other process: `lsof -ti:5000 | xargs kill` |
 | No facilities on map | Only Serper-discovered facilities have lat/lng |
 

@@ -3,10 +3,11 @@ CMS (Centers for Medicare & Medicaid Services) data connector.
 Fetches hospital and provider data from the free CMS Provider Data API.
 """
 
-import requests
-import time
 import os
 import sys
+import time
+
+import requests
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -25,7 +26,7 @@ def _request_with_retry(url, params=None):
             resp = requests.get(url, params=params, timeout=60)
             if resp.status_code == 200:
                 return resp.json()
-            elif resp.status_code == 429:
+            if resp.status_code == 429:
                 wait = 2 ** attempt
                 print(f"[cms] Rate limited (429). Retrying in {wait}s (attempt {attempt}/{MAX_RETRIES})")
                 time.sleep(wait)
@@ -62,8 +63,8 @@ def normalize_cms_record(raw_record):
         """Return the first matching key's value from raw_record."""
         if isinstance(keys, str):
             keys = [keys]
-        for k in keys:
-            val = raw_record.get(k)
+        for key in keys:
+            val = raw_record.get(key)
             if val is not None and val != "":
                 return val
         return default

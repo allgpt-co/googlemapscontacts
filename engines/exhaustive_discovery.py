@@ -421,8 +421,8 @@ def run_exhaustive_discovery(
 def estimate_api_usage(states=None, categories=None):
     """
     Estimate how many Serper API credits this will use.
-    Each search = 1 credit. Maps search = 1 credit. Web search = 1 credit.
-    discover_facilities_in_area = 2 credits (1 maps + 1 web).
+    Each search = 1 credit.
+    discover_facilities_in_area = 1 credit (maps only).
     """
     if states is None:
         from engines.geo_discovery import US_STATES
@@ -433,7 +433,7 @@ def estimate_api_usage(states=None, categories=None):
     from engines.geo_discovery import MAJOR_CITIES
     total_cities = sum(len(MAJOR_CITIES.get(s, [s])) for s in states)
     total_searches = total_cities * len(categories)
-    credits = total_searches * 2  # maps + web per search
+    credits = total_searches * 1  # maps per search
 
     print(f"  States:          {len(states)}")
     print(f"  Categories:      {len(categories)}")

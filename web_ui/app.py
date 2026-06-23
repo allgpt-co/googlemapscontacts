@@ -2,15 +2,19 @@
 Complete Web UI — No terminal needed. Everything from browser.
 Start: python3 run.py
 """
-import sys, os, json, time, threading
+import json
+import os
+import sys
+import threading
+import time
 from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from flask import Flask, render_template, request, jsonify, send_file
-from database import (init_db, get_connection, get_stats, get_facilities,
-                       search_facilities_fts, rebuild_fts_index)
+from database import (get_connection, get_facilities, get_stats, init_db,  # noqa: E402
+                      rebuild_fts_index, search_facilities_fts)
+from flask import Flask, jsonify, render_template, request, send_file  # noqa: E402
 
 app = Flask(__name__, template_folder='templates', static_folder='static')
 app.secret_key = 'healthcare-discovery-2024'
@@ -45,12 +49,12 @@ def _run_pipeline(states, resolve_limit, skip_supplemental=False):
     try:
         _step(1, T, "Importing CMS hospitals (national backbone)...", 2)
         try:
-            from connectors.cms_connector import import_all_hospitals
             from engines.geo_discovery import run_cms_import
             # Hook into CMS fetch to show download progress
             _log("  Downloading from CMS API...")
             import connectors.cms_connector as _cms
             _orig_fetch = _cms.fetch_cms_hospitals
+
             def _cms_progress_fetch(limit=500, offset=0):
                 result = _orig_fetch(limit, offset)
                 pipeline_state.update(current_step=f"CMS: downloaded {offset + len(result):,} hospitals...")
@@ -83,7 +87,6 @@ def _run_pipeline(states, resolve_limit, skip_supplemental=False):
                     _log(f"  [{di+1}/{len(datasets)}] Downloading {ds_name} (~{expected:,} records)...")
 
                     def _progress(fetched, new, name):
-                        nonlocal cumulative_fetched
                         total_so_far = cumulative_fetched + fetched
                         pct = 7 + int(8 * total_so_far / max(total_expected, 1))
                         pipeline_state.update(
@@ -109,10 +112,10 @@ def _run_pipeline(states, resolve_limit, skip_supplemental=False):
         state_label = ', '.join(states) if states else 'all'
         _step(3, T, f"Importing NPPES providers ({state_label})...", 16)
         try:
-            from connectors.nppes_connector import fetch_providers_by_state
             import connectors.nppes_connector as _npi
             _orig_search = _npi.search_npi
             _npi_calls = [0]
+
             def _npi_progress(*args, **kwargs):
                 _npi_calls[0] += 1
                 tax = kwargs.get('taxonomy_description', '')
@@ -140,6 +143,7 @@ def _run_pipeline(states, resolve_limit, skip_supplemental=False):
             import connectors.serper_connector as _serp
             _orig_discover = _serp.discover_facilities_in_area
             _serp_count = [0, 0]  # [jobs_done, facilities_found]
+
             def _serp_progress(category, city, state, num_results=100):
                 result = _orig_discover(category, city, state, num_results)
                 _serp_count[0] += 1
@@ -166,10 +170,10 @@ def _run_pipeline(states, resolve_limit, skip_supplemental=False):
             total_fac = conn.execute("SELECT COUNT(*) FROM facilities WHERE status != 'merged'").fetchone()[0]
             _log(f"  Normalizing {total_fac:,} facilities...")
             # Hook into update_facility for progress
-            from database import update_facility as _orig_update
             _norm_count = [0]
             import database as _db
             _real_update = _db.update_facility
+
             def _norm_progress(lid, data, db_path=None):
                 _real_update(lid, data, db_path)
                 _norm_count[0] += 1
@@ -223,7 +227,8 @@ def _run_pipeline(states, resolve_limit, skip_supplemental=False):
                     _log(f"  [{ri+1}/{total_r}] ERROR: {e}")
                 pct = 62 + int(18 * (ri+1) / max(total_r, 1))
                 pipeline_state.update(progress_pct=min(pct, 80), current_step=f"Websites: {ri+1}/{total_r} ({resolved} found)")
-                import time as _t; _t.sleep(0.3)
+                import time as _t
+                _t.sleep(0.3)
             _log(f"  -> {resolved}/{total_r} websites found")
         except Exception as e:
             _log(f"  Website resolution error: {e}")

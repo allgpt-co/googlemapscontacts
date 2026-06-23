@@ -293,9 +293,9 @@ def cmd_resolve_websites(args):
     elapsed = time.time() - start
 
     if isinstance(stats, dict):
-        print(f"\n  -> Processed: {stats.get('processed', 0):,}")
+        print(f"\n  -> Processed: {stats.get('total_processed', 0):,}")
         print(f"  -> Resolved:  {stats.get('resolved', 0):,}")
-        print(f"  -> Failed:    {stats.get('failed', 0):,}")
+        print(f"  -> Failed:    {stats.get('errors', 0):,}")
     print(f"  -> Elapsed: {_format_elapsed(elapsed)}")
 
     return stats
@@ -317,9 +317,9 @@ def cmd_crawl(args):
     elapsed = time.time() - start
 
     if isinstance(stats, dict):
-        print(f"\n  -> Crawled:   {stats.get('crawled', 0):,}")
-        print(f"  -> Succeeded: {stats.get('succeeded', 0):,}")
-        print(f"  -> Failed:    {stats.get('failed', 0):,}")
+        print(f"\n  -> Crawled:   {stats.get('total_processed', 0):,}")
+        print(f"  -> Succeeded: {stats.get('success', 0):,}")
+        print(f"  -> Failed:    {stats.get('failed', 0) + stats.get('errors', 0):,}")
     print(f"  -> Elapsed: {_format_elapsed(elapsed)}")
 
     return stats
@@ -339,10 +339,10 @@ def cmd_deduplicate(args):
     elapsed = time.time() - start
 
     if isinstance(stats, dict):
-        print(f"\n  -> Duplicate groups found: {stats.get('duplicate_groups', 0):,}")
-        print(f"  -> Records affected:       {stats.get('records_affected', 0):,}")
+        print(f"\n  -> Duplicate groups found: {stats.get('clusters', 0):,}")
+        print(f"  -> Records affected:       {stats.get('duplicate_pairs_found', 0) * 2:,}")
         if not dry_run:
-            print(f"  -> Merges performed:       {stats.get('merges_performed', 0):,}")
+            print(f"  -> Merges performed:       {stats.get('merged', 0):,}")
     print(f"  -> Elapsed: {_format_elapsed(elapsed)}")
 
     return stats
@@ -385,8 +385,6 @@ def cmd_score(args):
 
     if isinstance(stats, dict):
         print(f"\n  -> Scored:    {stats.get('scored', 0):,}")
-        print(f"  -> Avg entity confidence:  {stats.get('avg_entity_confidence', 0):.3f}")
-        print(f"  -> Avg website confidence: {stats.get('avg_website_confidence', 0):.3f}")
     print(f"  -> Elapsed: {_format_elapsed(elapsed)}")
 
     # Print quality report
@@ -613,7 +611,7 @@ def cmd_full_pipeline(args):
             print(f"  -> Updated {stats.get('updated', 0):,} records")
     except Exception as exc:
         print(f"  -> ERROR: {exc}")
-        print("  -> (normalization engine not yet implemented, skipping)")
+        raise
         results["normalize"] = {"error": str(exc)}
 
     # Step 5: Deduplicate
@@ -623,10 +621,10 @@ def cmd_full_pipeline(args):
         stats = dd["run_deduplication"](dry_run=True)
         results["deduplicate"] = stats
         if isinstance(stats, dict):
-            print(f"  -> Found {stats.get('duplicate_groups', 0):,} duplicate groups")
+            print(f"  -> Found {stats.get('clusters', 0):,} duplicate groups")
     except Exception as exc:
         print(f"  -> ERROR: {exc}")
-        print("  -> (deduplication engine not yet implemented, skipping)")
+        raise
         results["deduplicate"] = {"error": str(exc)}
 
     # Step 6: Resolve Websites
@@ -639,7 +637,7 @@ def cmd_full_pipeline(args):
             print(f"  -> Resolved {stats.get('resolved', 0):,} websites")
     except Exception as exc:
         print(f"  -> ERROR: {exc}")
-        print("  -> (website resolution engine not yet implemented, skipping)")
+        raise
         results["website_resolution"] = {"error": str(exc)}
 
     # Step 7: Crawl
@@ -649,10 +647,10 @@ def cmd_full_pipeline(args):
         stats = cr["crawl_all_facilities"](limit=100, delay=2.0)
         results["crawl"] = stats
         if isinstance(stats, dict):
-            print(f"  -> Crawled {stats.get('crawled', 0):,} sites")
+            print(f"  -> Crawled {stats.get('total_processed', 0):,} sites")
     except Exception as exc:
         print(f"  -> ERROR: {exc}")
-        print("  -> (crawler engine not yet implemented, skipping)")
+        raise
         results["crawl"] = {"error": str(exc)}
 
     # Step 8: Score
@@ -665,7 +663,7 @@ def cmd_full_pipeline(args):
             print(f"  -> Scored {stats.get('scored', 0):,} facilities")
     except Exception as exc:
         print(f"  -> ERROR: {exc}")
-        print("  -> (scoring engine not yet implemented, skipping)")
+        raise
         results["scoring"] = {"error": str(exc)}
 
     # Step 9: Export
@@ -772,7 +770,7 @@ def cmd_demo(args):
             print(f"  -> Resolved {stats.get('resolved', 0):,} websites")
     except Exception as exc:
         print(f"  -> Website resolution not available: {exc}")
-        print("  -> (engine not yet implemented, skipping)")
+        raise
 
     # Step 5: Export to CSV
     _print_step(5, total_steps, "Exporting results to CSV...")
